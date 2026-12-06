@@ -9,23 +9,39 @@ Modernization project based on the original Boardwalk 1.2 source.
 - Development branch: `reborn`
 - Original backup: `backup/boardwalk-original-2026-12-06`
 
-## Build migration status
+## Pojav-style source layout
 
-The `reborn` branch adds a Gradle/AGP project under `app/`, uses SDK 36 / minSdk 26, and points Gradle at the original Java and resource directories. The installed APK ID is the requested new package. The old Java namespace `net.zhuoweizhang.boardwalk` is intentionally retained for this migration stage so legacy R references and JNI method names do not break all at once.
+```text
+Boardwalk-Reborn/
+├── app_boardwalkreborn/    # Main Android application module
+├── arc_dns_injector/       # Optional network component (scaffold only)
+├── forge_installer/        # Forge integration (scaffold only)
+├── jre_lwjgl3glfw/         # LWJGL/GLFW integration (scaffold only)
+├── native/                 # Native component planning
+├── jni/                    # Existing Boardwalk JNI sources (preserved)
+├── src/                    # Existing Boardwalk Java sources (preserved)
+├── res/                    # Existing Boardwalk UI resources (preserved)
+├── assets/                 # Existing assets (preserved)
+├── libs/                   # Existing bundled Java libraries
+├── override_libs/          # Existing Minecraft library overrides
+├── scripts/                # Build/development scripts (scaffold only)
+├── build.gradle
+├── settings.gradle
+└── gradle.properties
+```
 
-The native bridge has been changed to avoid direct references to private Dalvik VM internals, which are unavailable on modern Android ART. These methods are compatibility stubs, not a replacement Java runtime.
+The structure is intentionally similar to PojavLauncher: one clearly named Android app module with sibling component directories. The old Boardwalk source directories remain in place for now; this avoids risky mass moves while the source is being audited.
 
-## Important: not launch-ready yet
+## Build configuration
 
-This is the first migration scaffold, not a completed launcher port. The old game execution path still invokes `dalvikvm`, and the original LWJGL Android wrapper, aFileChooser and other sibling-project dependencies are not included as complete Gradle dependencies in this repository. A successful APK build and Minecraft launch have **not** been verified.
+The active Gradle module is `:app_boardwalkreborn`. It uses compileSdk/targetSdk 36 and minSdk 26. The requested application ID is configured separately from the legacy Java namespace.
 
-Next engineering tasks:
-1. Bring in or replace the missing LWJGL Android wrapper and file chooser dependencies.
-2. Replace the Dalvik-only game launch path with an ART-compatible Java runtime/launcher engine.
-3. Port graphics, input and audio native components for modern Android and supported ABIs.
-4. Replace deprecated authentication and storage flows.
-5. Build and test on Android 8–16 devices.
+## Migration status
+
+This is a source-organization and build-configuration scaffold, not a completed launcher port. Component directories marked scaffold-only do not contain working Pojav components. No new runtime, LWJGL implementation, renderer, or Forge installer has been imported by this change.
+
+The old game execution path still needs an ART-compatible runtime/launch implementation. Graphics, input, audio, storage, authentication, and Android 8–16 compatibility require implementation and device testing before release.
 
 ## Attribution
 
-This project derives from Boardwalk. Keep the original Apache-2.0 license and all third-party license notices. Original Boardwalk attribution is retained in the About screen.
+This project derives from Boardwalk. Keep the original Apache-2.0 license and all third-party license notices. Preserve upstream attribution for every imported component.
