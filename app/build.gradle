@@ -3,8 +3,7 @@ plugins {
 }
 
 android {
-    // Keep the legacy Java namespace for existing R references and JNI symbols.
-    // The installed Android application ID is the new Boardwalk Reborn package.
+    // Legacy Java namespace is retained to preserve existing source imports and JNI symbols.
     namespace 'net.zhuoweizhang.boardwalk'
     compileSdk 36
 
@@ -27,16 +26,6 @@ android {
         }
     }
 
-    sourceSets {
-        main {
-            manifest.srcFile '../AndroidManifest.xml'
-            java.srcDirs = ['../src']
-            res.srcDirs = ['../res']
-            assets.srcDirs = ['../assets']
-            jniLibs.srcDirs = ['../jniLibs']
-        }
-    }
-
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
@@ -44,7 +33,7 @@ android {
 
     externalNativeBuild {
         cmake {
-            path file('../jni/CMakeLists.txt')
+            path file('src/main/jni/CMakeLists.txt')
             version '3.22.1'
         }
     }
