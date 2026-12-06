@@ -7,6 +7,10 @@ android {
     namespace 'net.zhuoweizhang.boardwalk'
     compileSdk 36
 
+    buildFeatures {
+        buildConfig true
+    }
+
     defaultConfig {
         applicationId 'net.zhuoweizhang.boardwalkreborn'
         minSdk 26
@@ -48,5 +52,6 @@ android {
 dependencies {
     implementation fileTree(dir: '../libs', include: ['*.jar'])
     implementation fileTree(dir: '../override_libs', include: ['**/*.jar'])
+    implementation 'junit:junit:4.13.2'
 
 }
