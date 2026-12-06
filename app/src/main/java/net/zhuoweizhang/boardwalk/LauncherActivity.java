@@ -1,6 +1,10 @@
 package net.zhuoweizhang.boardwalk;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,8 +16,7 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 
-import com.ipaulpro.afilechooser.FileChooserActivity;
-import com.ipaulpro.afilechooser.utils.FileUtils;
+import android.provider.OpenableColumns;
 
 
 import net.zhuoweizhang.boardwalk.util.PlatformUtils;
@@ -217,10 +220,9 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		new AlertDialog.Builder(this).setMessage(R.string.login_import_credentials_info).
 			setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialogI, int button) {
-						Intent target = FileUtils.createGetContentIntent();
+						Intent target = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+						target.addCategory(Intent.CATEGORY_OPENABLE);
 						target.setType("application/json");
-						target.setClass(LauncherActivity.this, FileChooserActivity.class);
-
 						startActivityForResult(target, REQUEST_BROWSE_FOR_CREDENTIALS);
 					}
 			}).
@@ -234,15 +236,17 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 			case REQUEST_BROWSE_FOR_CREDENTIALS:
 				if (resultCode == RESULT_OK) {  
 					final Uri uri = data.getData();
-					File file = FileUtils.getFile(uri);
-					new ImportVanillaAuthTask(this).execute(file.getAbsolutePath());
+					File file = copyUriToCache(uri, "credentials.json");
+					if (file != null) new ImportVanillaAuthTask(this).execute(file.getAbsolutePath());
+					else progressText.setText("Unable to read selected credentials file");
 				}
 				break;
 			case REQUEST_BROWSE_FOR_RESOURCE_PACK:
 				if (resultCode == RESULT_OK) {
 					final Uri uri = data.getData();
-					File file = FileUtils.getFile(uri);
-					new ImportResourcePackTask(this).execute(file);
+					File file = copyUriToCache(uri, getDisplayName(uri, "resource-pack.zip"));
+					if (file != null) new ImportResourcePackTask(this).execute(file);
+					else progressText.setText("Unable to read selected resource pack");
 				}
 				break;
 			default:
@@ -283,11 +287,51 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 	}
 
 	private void doBrowseForResourcePack() {
-		Intent target = FileUtils.createGetContentIntent();
+		Intent target = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+		target.addCategory(Intent.CATEGORY_OPENABLE);
 		target.setType("application/zip");
-		target.setClass(LauncherActivity.this, FileChooserActivity.class);
-
 		startActivityForResult(target, REQUEST_BROWSE_FOR_RESOURCE_PACK);
+	}
+
+
+	private String getDisplayName(Uri uri, String fallback) {
+		if (uri == null) return fallback;
+		android.database.Cursor cursor = null;
+		try {
+			cursor = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
+			if (cursor != null && cursor.moveToFirst()) {
+				int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+				if (index >= 0) {
+					String name = cursor.getString(index);
+					if (name != null && !name.trim().isEmpty()) return new File(name).getName();
+				}
+			}
+		} catch (Exception e) {
+			android.util.Log.w("Boardwalk", "Unable to read selected file name", e);
+		} finally {
+			if (cursor != null) cursor.close();
+		}
+		return fallback;
+	}
+
+	private File copyUriToCache(Uri uri, String fileName) {
+		if (uri == null) return null;
+		File dir = new File(getCacheDir(), "imports");
+		if (!dir.exists() && !dir.mkdirs()) return null;
+		File out = new File(dir, new File(fileName).getName());
+		try (InputStream in = getContentResolver().openInputStream(uri);
+			 OutputStream stream = new FileOutputStream(out)) {
+			if (in == null) return null;
+			byte[] buffer = new byte[8192];
+			int count;
+			while ((count = in.read(buffer)) != -1) stream.write(buffer, 0, count);
+			stream.flush();
+			return out;
+		} catch (Exception e) {
+			android.util.Log.e("Boardwalk", "Unable to copy selected file", e);
+			if (out.exists()) out.delete();
+			return null;
+		}
 	}
 
 	private void updateVersionSpinner() {
