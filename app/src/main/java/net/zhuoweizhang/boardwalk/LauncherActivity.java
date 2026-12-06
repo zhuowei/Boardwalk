@@ -15,7 +15,6 @@ import android.widget.*;
 import com.ipaulpro.afilechooser.FileChooserActivity;
 import com.ipaulpro.afilechooser.utils.FileUtils;
 
-import com.google.android.gms.ads.*;
 
 import net.zhuoweizhang.boardwalk.util.PlatformUtils;
 
@@ -38,9 +37,6 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 	public Spinner versionSpinner;
 	public List<String> versionsStringList = new ArrayList<String>();
 	public ArrayAdapter<String> versionSpinnerAdapter;
-
-	private AdView adView;
-	private InterstitialAd interstitial;
 
 	public static final int REQUEST_BROWSE_FOR_CREDENTIALS = 1013; // date when this constant was added
 	public static final int REQUEST_BROWSE_FOR_RESOURCE_PACK = 1014;
@@ -77,7 +73,7 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		updateRecommendationText();
 		playButton.setEnabled(false);
 		handler.sendEmptyMessageDelayed(1337, 1000*30); // 30 seconds
-		initAds();
+
 		refreshToken();
 		if (new File("/sdcard/boardwalk/debugconsole").exists()) {
 			RemoteDebugConsole.start();
@@ -86,7 +82,7 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 
 	@Override
 	protected void onPause() {
-		adView.pause();
+
 		super.onPause();
 		SharedPreferences prefs = this.getSharedPreferences("launcher_prefs", 0);
 		prefs.edit().putString("auth_lastEmail", usernameText.getText().toString()).apply();
@@ -96,12 +92,12 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 	protected void onResume() {
 		super.onResume();
 		usernameText.setText(getSharedPreferences("launcher_prefs", 0).getString("auth_lastEmail", ""));
-		adView.resume();
+
 	}
 
 	@Override
 	protected void onDestroy() {
-		adView.destroy();
+
 		super.onDestroy();
 	}
 
@@ -135,18 +131,11 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 	}
 
 	public void doPreLaunch() {
-		// Do we have an interstitial loaded?
-		if (interstitial.isLoaded()) {
-			interstitial.show();
-		} else {
-			doLaunch();
-		}
+		doLaunch();
 	}
-
 	public void doLaunch() {
 		isLaunching = true;
-		adView.pause();
-		adView.setVisibility(View.GONE);
+
 		progressBar.setVisibility(View.VISIBLE);
 		loginButton.setVisibility(View.GONE);
 		logoutButton.setVisibility(View.GONE);
@@ -179,27 +168,6 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		recommendationText.setText(builder.toString());
 	}
 
-	private void initAds() {
-		adView = (AdView) findViewById(R.id.ad);
-		AdRequest adRequest = new AdRequest.Builder()
-			.addTestDevice(AdRequest.DEVICE_ID_EMULATOR)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER_L)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER_NEW)
-			.build();
-		adView.loadAd(adRequest);
-		interstitial = new InterstitialAd(this);
-		interstitial.setAdUnitId("ca-app-pub-2652482030334356/4318313426");
-		AdRequest adRequest2 = new AdRequest.Builder()
-			.addTestDevice(AdRequest.DEVICE_ID_EMULATOR)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER_L)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER_NEW)
-			.build();
-		interstitial.setAdListener(new LauncherAdListener());
-		interstitial.loadAd(adRequest2);
-	}
-
 	public void onBackPressed() {
 		if (isLaunching) return;
 		super.onBackPressed();
@@ -219,8 +187,7 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		playButton.setVisibility(View.VISIBLE);
 		importResourcePackButton.setVisibility(View.VISIBLE);
 		versionSpinner.setVisibility(View.VISIBLE);
-		adView.resume();
-		adView.setVisibility(View.VISIBLE);
+
 		progressBar.setVisibility(View.GONE);
 		updateUiWithLoginStatus();
 	}
@@ -357,16 +324,5 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		new RefreshAuthTokenTask(this).execute();
 	}
 
-	private class LauncherAdListener extends AdListener {
-		public void onAdClosed() {
-			doLaunch();
-		}
-		public void onAdFailedToLoad(int error) {
-			enableLaunchButton();
-		}
-		public void onAdLoaded() {
-			enableLaunchButton();
-		}
-	}
 
 }
