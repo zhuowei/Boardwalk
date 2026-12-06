@@ -5,34 +5,25 @@ Modernization project based on the original Boardwalk source.
 - App name: Boardwalk Reborn
 - Android application ID: `net.zhuoweizhang.boardwalkreborn`
 - Android support target: Android 8.0 (API 26) through Android 16 (API 36)
-- UI: original Boardwalk UI and resources are retained
+- UI: original Boardwalk UI/resources are retained
 - Development branch: `reborn`
 
-## SJ Launcher style Android project structure
+## Android project structure
 
 ```text
 Boardwalk-Reborn/
 ├── app/
 │   ├── build.gradle
-│   └── src/
-│       └── main/
-│           ├── AndroidManifest.xml
-│           ├── java/
-│           │   ├── dalvik/
-│           │   └── net/
-│           │       ├── minecraft/
-│           │       └── zhuoweizhang/boardwalk/
-│           ├── res/
-│           ├── assets/
-│           └── jni/
-│               ├── CMakeLists.txt
-│               ├── main.c
-│               └── supporting native sources
-├── arc_dns_injector/       # scaffold only
-├── forge_installer/        # scaffold only
-├── jre_lwjgl3glfw/         # scaffold only
-├── native/                 # integration notes
-├── scripts/
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── java/
+│       │   ├── dalvik/
+│       │   └── net/
+│       │       ├── minecraft/
+│       │       └── zhuoweizhang/boardwalk/
+│       ├── res/
+│       ├── assets/
+│       └── jni/
 ├── libs/
 ├── override_libs/
 ├── build.gradle
@@ -40,13 +31,13 @@ Boardwalk-Reborn/
 └── gradle.properties
 ```
 
-The active Gradle module is `:app`. The original Java package and namespace remain `net.zhuoweizhang.boardwalk` for compatibility while the installed application ID is `net.zhuoweizhang.boardwalkreborn`. The old root-level source folders are retained temporarily as migration backups; Gradle builds from `app/src/main`.
+The active Gradle module is `:app`. The legacy Java namespace remains `net.zhuoweizhang.boardwalk` to preserve existing Java imports and JNI symbols. The installed application ID is `net.zhuoweizhang.boardwalkreborn`.
 
-## Build and migration status
+## Cleanup and migration status
 
-This is a source-layout migration, not a verified working launcher build. The legacy UI files have been copied into the standard Android module layout. Gradle/AndroidIDE build verification has not yet been run. The old game execution path still needs an ART-compatible runtime and launch implementation. Graphics, input, audio, storage, authentication, and Android 8–16 compatibility require further implementation and device testing.
+Unused duplicate module configuration and empty component-placeholder files were removed. Original root-level source/resource/JNI folders are intentionally retained as a safety backup until the AndroidIDE build is verified. They are not configured as active app source directories.
 
-Directories marked scaffold-only do not contain functional replacement components.
+This is not yet a verified working launcher build. The legacy game execution path still needs an ART-compatible runtime and launch implementation. Graphics, input, audio, storage, authentication, and Android 8–16 compatibility require further implementation and device testing.
 
 ## Attribution
 
