@@ -37,7 +37,6 @@
         </activity>
         <activity android:name=".AboutAppActivity"/>
 
-        <activity android:name="com.ipaulpro.afilechooser.FileChooserActivity" />
 
 
 
