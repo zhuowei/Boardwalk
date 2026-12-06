@@ -38,7 +38,7 @@ package org.lwjgl.opengl;
  * @author elias_naur
  */
 
-import java.awt.Canvas;
+import android.graphics.Canvas;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -51,9 +51,7 @@ import java.lang.reflect.InvocationTargetException;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.LWJGLException;
 import org.lwjgl.LWJGLUtil;
-import org.lwjgl.MemoryUtil;
 import org.lwjgl.opengl.XRandR.Screen;
-import org.lwjgl.opengles.EGL;
 
 import org.lwjgl.input.*;
 
@@ -133,7 +131,7 @@ public final class AndroidDisplay implements DisplayImplementation {
 	}
 
 	public DisplayMode init() throws LWJGLException {
-		return new DisplayMode(windowWidth, windowHeight, 24, 60, true);
+		return new DisplayMode(windowWidth, windowHeight);
 	}
 
 	private static DisplayMode getCurrentXRandrMode() throws LWJGLException {
@@ -316,6 +314,12 @@ public final class AndroidDisplay implements DisplayImplementation {
 			IntBuffer pixelFormatCaps,
 			IntBuffer pBufferAttribs) throws LWJGLException {
 		return new LinuxPbufferPeerInfo(width, height, pixel_format);
+	}
+
+	/** Android LWJGL compatibility: this backend does not expose native pbuffers. */
+	public PeerInfo createPbuffer(int width, int height, PixelFormat pixel_format,
+			IntBuffer pixelFormatCaps, IntBuffer pBufferAttribs) throws LWJGLException {
+		throw new LWJGLException("Pbuffers are not supported by the Android display backend");
 	}
 
 	public void setPbufferAttrib(PeerInfo handle, int attrib, int value) {
