@@ -63,7 +63,9 @@ set_target_properties(GL PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${BOARDWALK_NATIVE_OUTPUT_DIR}"
 )
 
-target_link_libraries(GL PRIVATE
+# GL4ES upstream uses the plain target_link_libraries signature;
+# keep the same signature here for CMake compatibility.
+target_link_libraries(GL
     ${android-log-lib}
     ${android-lib}
     m
