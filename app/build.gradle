@@ -59,4 +59,5 @@ android {
 dependencies {
     implementation fileTree(dir: '../libs', include: ['*.jar'])
     implementation fileTree(dir: '../override_libs', include: ['**/*.jar'])
+    implementation 'com.google.android.gms:play-services-ads:23.6.0'
 }
