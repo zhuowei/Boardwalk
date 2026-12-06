@@ -1,20 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="12"
-    android:versionName="0.1.0-reborn">
+      android:versionCode="12"
+      android:versionName="0.1.0-reborn">
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <application
-        android:label="@string/app_name"
-        android:largeHeap="true"
-        android:icon="@drawable/ic_launcher"
-        android:theme="@style/BoardwalkTheme">
-        <activity android:name="net.zhuoweizhang.boardwalk.MainActivity"
+
+    <application android:label="@string/app_name" android:largeHeap="true"
+        android:icon="@drawable/ic_launcher" android:theme="@style/BoardwalkTheme">
+        <activity android:name=".MainActivity"
             android:label="@string/app_name"
             android:configChanges="orientation|keyboardHidden"
             android:screenOrientation="sensorLandscape"
-            android:theme="@style/FullscreenTheme" />
-        <activity android:name="net.zhuoweizhang.boardwalk.LauncherActivity"
+            android:theme="@style/FullscreenTheme">
+            <!--<intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>-->
+        </activity>
+        <activity android:name=".LauncherActivity"
             android:label="@string/app_name"
             android:configChanges="orientation|keyboardHidden">
             <intent-filter>
@@ -22,9 +26,25 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name="net.zhuoweizhang.boardwalk.PostExitActivity" />
-        <activity android:name="net.zhuoweizhang.boardwalk.NerdyStuffActivity" android:label="BoredNerd" />
-        <activity android:name="net.zhuoweizhang.boardwalk.AboutAppActivity" />
+        <activity android:name=".PostExitActivity"/>
+        <activity android:name=".NerdyStuffActivity"
+            android:label="BoredNerd">
+            <!--<intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>-->
+        </activity>
+        <activity android:name=".AboutAppActivity"/>
+
         <activity android:name="com.ipaulpro.afilechooser.FileChooserActivity" />
+
+        <activity
+            android:name="com.google.android.gms.ads.AdActivity"
+            android:theme="@android:style/Theme.Translucent"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" />
+
+        <meta-data android:name="com.google.android.gms.version"
+            android:value="@integer/google_play_services_version"/>
+
     </application>
-</manifest>
+</manifest> 
