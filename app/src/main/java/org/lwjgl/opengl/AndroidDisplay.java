@@ -158,8 +158,14 @@ public final class AndroidDisplay implements DisplayImplementation {
 		return false;
 	}
 
-	public PeerInfo createPeerInfo(PixelFormat pixel_format, ContextAttribs attribs) throws LWJGLException {
+	/** LWJGL Android DisplayImplementation API. */
+	public PeerInfo createPeerInfo(PixelFormat pixel_format) throws LWJGLException {
 		return null;
+	}
+
+	/** Compatibility overload used by older Boardwalk call sites. */
+	public PeerInfo createPeerInfo(PixelFormat pixel_format, ContextAttribs attribs) throws LWJGLException {
+		return createPeerInfo(pixel_format);
 	}
 
 
@@ -170,7 +176,7 @@ public final class AndroidDisplay implements DisplayImplementation {
 	}
 
 	public DisplayMode[] getAvailableDisplayModes() throws LWJGLException {
-		return new DisplayMode[] {new DisplayMode(windowWidth, windowHeight, 24, 60, true)};
+		return new DisplayMode[] {new DisplayMode(windowWidth, windowHeight)};
 	}
 
 	/* Mouse */
