@@ -1,33 +1,31 @@
 # Boardwalk Reborn
 
-A modernization effort based on the original Boardwalk 1.2 Android Minecraft Java launcher.
+Modernization project based on the original Boardwalk 1.2 source.
 
-## Project identity
 - App name: Boardwalk Reborn
 - Android application ID: `net.zhuoweizhang.boardwalkreborn`
-- Android target range: Android 8 (API 26) through Android 16 (API 36)
-- UI direction: preserve the original Boardwalk UI
-- Engine direction: modernize runtime, native bridge, rendering and launch pipeline
+- Supported Android range: Android 8.0 (API 26) through Android 16 (API 36)
+- UI: original Boardwalk UI/resources are retained
 - Development branch: `reborn`
-- Original source backup: `backup/boardwalk-original-2026-12-06`
+- Original backup: `backup/boardwalk-original-2026-12-06`
 
-## Build migration scaffold
-The `reborn` branch adds a Gradle settings file and Android application module. It references the original Java and resource folders so the existing UI can be retained during engine migration.
+## Build migration status
 
-The Gradle namespace temporarily remains `net.zhuoweizhang.boardwalk` to preserve existing Java `R` references and JNI method names. The installed APK application ID is `net.zhuoweizhang.boardwalkreborn`. Moving all Java classes and JNI symbols to the new namespace is a separate migration step.
+The `reborn` branch adds a Gradle/AGP project under `app/`, uses SDK 36 / minSdk 26, and points Gradle at the original Java and resource directories. The installed APK ID is the requested new package. The old Java namespace `net.zhuoweizhang.boardwalk` is intentionally retained for this migration stage so legacy R references and JNI method names do not break all at once.
 
-Build requirements: JDK 17, Gradle 8.13, Android SDK Platform 36 and CMake 3.22.1.
+The native bridge has been changed to avoid direct references to private Dalvik VM internals, which are unavailable on modern Android ART. These methods are compatibility stubs, not a replacement Java runtime.
 
-## Native compatibility status
-The original native implementation accessed private Dalvik VM internals (`libdvm.so`, `gDvm`, `DvmGlobals`). These are unavailable on modern Android ART. The Reborn branch replaces those accesses with safe compatibility stubs and retains the environment-variable JNI helper. This is a migration scaffold, not yet a complete Minecraft runtime or renderer port.
+## Important: not launch-ready yet
 
-## Remaining work
-1. Resolve old external Android modules and dependencies.
-2. Replace the Dalvik-based game execution path with an ART-compatible Java runtime and launch engine.
-3. Port/update LWJGL, OpenGL, input and audio for Android 8–16.
-4. Modernize game-directory and scoped-storage handling.
-5. Implement current Minecraft metadata, download and supported authentication flows.
-6. Build and test on Android 8, 10, 12, 14, 15 and 16.
+This is the first migration scaffold, not a completed launcher port. The old game execution path still invokes `dalvikvm`, and the original LWJGL Android wrapper, aFileChooser and other sibling-project dependencies are not included as complete Gradle dependencies in this repository. A successful APK build and Minecraft launch have **not** been verified.
 
-## Attribution and licensing
-This project is derived from Boardwalk. Preserve the original Apache-2.0 license and all third-party license notices. The original Boardwalk copyright attribution remains.
+Next engineering tasks:
+1. Bring in or replace the missing LWJGL Android wrapper and file chooser dependencies.
+2. Replace the Dalvik-only game launch path with an ART-compatible Java runtime/launcher engine.
+3. Port graphics, input and audio native components for modern Android and supported ABIs.
+4. Replace deprecated authentication and storage flows.
+5. Build and test on Android 8–16 devices.
+
+## Attribution
+
+This project derives from Boardwalk. Keep the original Apache-2.0 license and all third-party license notices. Original Boardwalk attribution is retained in the About screen.
