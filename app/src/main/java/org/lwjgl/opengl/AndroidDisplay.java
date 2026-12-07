@@ -102,7 +102,13 @@ public final class AndroidDisplay implements DisplayImplementation {
 
 	private Keyboard keyboard;
 
+	/** Android LWJGL DisplayImplementation entry point. */
+	public void createWindow(DisplayMode mode, Canvas parent, int x, int y) throws LWJGLException {
+	}
+
+	/** Compatibility overload retained for Boardwalk callers. */
 	public void createWindow(final DrawableLWJGL drawable, DisplayMode mode, Canvas parent, int x, int y) throws LWJGLException {
+		createWindow(mode, parent, x, y);
 	}
 
 	public void destroyWindow() {
