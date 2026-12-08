@@ -15,12 +15,16 @@
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
         android:singleLine="true"
+        android:visibility="visible"
+        android:minHeight="48dp"
         android:hint="@string/login_username_hint"
         android:inputType="textEmailAddress"/>
     <EditText android:id="@+id/launcher_password_text"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
         android:singleLine="true"
+        android:visibility="visible"
+        android:minHeight="48dp"
         android:hint="@string/login_password_hint"
         android:inputType="textPassword"/>
     <Button android:id="@+id/launcher_login_button"
