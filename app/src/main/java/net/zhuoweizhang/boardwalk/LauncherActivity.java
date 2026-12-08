@@ -106,8 +106,10 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 
 	public void updateUiWithLoginStatus() {
 		boolean loggedIn = isLoggedIn();
+		// Keep the original Boardwalk login form visible when no account is signed in.
+		usernameText.setVisibility(View.VISIBLE);
 		usernameText.setEnabled(!loggedIn);
-		passwordText.setVisibility(loggedIn? View.GONE: View.VISIBLE);
+		passwordText.setVisibility(loggedIn ? View.GONE : View.VISIBLE);
 		playButton.setText(getResources().getText(loggedIn? (refreshedToken? R.string.play_regular : R.string.play_offline)
 			: R.string.play_demo));
 		loginButton.setVisibility(loggedIn? View.GONE: View.VISIBLE);
