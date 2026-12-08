@@ -1,6 +1,10 @@
 package net.zhuoweizhang.boardwalk;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,10 +16,8 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 
-import com.ipaulpro.afilechooser.FileChooserActivity;
-import com.ipaulpro.afilechooser.utils.FileUtils;
+import android.provider.OpenableColumns;
 
-import com.google.android.gms.ads.*;
 
 import net.zhuoweizhang.boardwalk.util.PlatformUtils;
 
@@ -38,9 +40,6 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 	public Spinner versionSpinner;
 	public List<String> versionsStringList = new ArrayList<String>();
 	public ArrayAdapter<String> versionSpinnerAdapter;
-
-	private AdView adView;
-	private InterstitialAd interstitial;
 
 	public static final int REQUEST_BROWSE_FOR_CREDENTIALS = 1013; // date when this constant was added
 	public static final int REQUEST_BROWSE_FOR_RESOURCE_PACK = 1014;
@@ -77,7 +76,7 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		updateRecommendationText();
 		playButton.setEnabled(false);
 		handler.sendEmptyMessageDelayed(1337, 1000*30); // 30 seconds
-		initAds();
+
 		refreshToken();
 		if (new File("/sdcard/boardwalk/debugconsole").exists()) {
 			RemoteDebugConsole.start();
@@ -86,7 +85,7 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 
 	@Override
 	protected void onPause() {
-		adView.pause();
+
 		super.onPause();
 		SharedPreferences prefs = this.getSharedPreferences("launcher_prefs", 0);
 		prefs.edit().putString("auth_lastEmail", usernameText.getText().toString()).apply();
@@ -96,19 +95,21 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 	protected void onResume() {
 		super.onResume();
 		usernameText.setText(getSharedPreferences("launcher_prefs", 0).getString("auth_lastEmail", ""));
-		adView.resume();
+
 	}
 
 	@Override
 	protected void onDestroy() {
-		adView.destroy();
+
 		super.onDestroy();
 	}
 
 	public void updateUiWithLoginStatus() {
 		boolean loggedIn = isLoggedIn();
+		// Keep the original Boardwalk login form visible when no account is signed in.
+		usernameText.setVisibility(View.VISIBLE);
 		usernameText.setEnabled(!loggedIn);
-		passwordText.setVisibility(loggedIn? View.GONE: View.VISIBLE);
+		passwordText.setVisibility(loggedIn ? View.GONE : View.VISIBLE);
 		playButton.setText(getResources().getText(loggedIn? (refreshedToken? R.string.play_regular : R.string.play_offline)
 			: R.string.play_demo));
 		loginButton.setVisibility(loggedIn? View.GONE: View.VISIBLE);
@@ -135,18 +136,11 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 	}
 
 	public void doPreLaunch() {
-		// Do we have an interstitial loaded?
-		if (interstitial.isLoaded()) {
-			interstitial.show();
-		} else {
-			doLaunch();
-		}
+		doLaunch();
 	}
-
 	public void doLaunch() {
 		isLaunching = true;
-		adView.pause();
-		adView.setVisibility(View.GONE);
+
 		progressBar.setVisibility(View.VISIBLE);
 		loginButton.setVisibility(View.GONE);
 		logoutButton.setVisibility(View.GONE);
@@ -179,27 +173,6 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		recommendationText.setText(builder.toString());
 	}
 
-	private void initAds() {
-		adView = (AdView) findViewById(R.id.ad);
-		AdRequest adRequest = new AdRequest.Builder()
-			.addTestDevice(AdRequest.DEVICE_ID_EMULATOR)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER_L)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER_NEW)
-			.build();
-		adView.loadAd(adRequest);
-		interstitial = new InterstitialAd(this);
-		interstitial.setAdUnitId("ca-app-pub-2652482030334356/4318313426");
-		AdRequest adRequest2 = new AdRequest.Builder()
-			.addTestDevice(AdRequest.DEVICE_ID_EMULATOR)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER_L)
-			.addTestDevice(AdvertConstants.DEVICE_ID_TESTER_NEW)
-			.build();
-		interstitial.setAdListener(new LauncherAdListener());
-		interstitial.loadAd(adRequest2);
-	}
-
 	public void onBackPressed() {
 		if (isLaunching) return;
 		super.onBackPressed();
@@ -219,8 +192,7 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		playButton.setVisibility(View.VISIBLE);
 		importResourcePackButton.setVisibility(View.VISIBLE);
 		versionSpinner.setVisibility(View.VISIBLE);
-		adView.resume();
-		adView.setVisibility(View.VISIBLE);
+
 		progressBar.setVisibility(View.GONE);
 		updateUiWithLoginStatus();
 	}
@@ -250,10 +222,9 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		new AlertDialog.Builder(this).setMessage(R.string.login_import_credentials_info).
 			setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialogI, int button) {
-						Intent target = FileUtils.createGetContentIntent();
+						Intent target = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+						target.addCategory(Intent.CATEGORY_OPENABLE);
 						target.setType("application/json");
-						target.setClass(LauncherActivity.this, FileChooserActivity.class);
-
 						startActivityForResult(target, REQUEST_BROWSE_FOR_CREDENTIALS);
 					}
 			}).
@@ -267,15 +238,17 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 			case REQUEST_BROWSE_FOR_CREDENTIALS:
 				if (resultCode == RESULT_OK) {  
 					final Uri uri = data.getData();
-					File file = FileUtils.getFile(uri);
-					new ImportVanillaAuthTask(this).execute(file.getAbsolutePath());
+					File file = copyUriToCache(uri, "credentials.json");
+					if (file != null) new ImportVanillaAuthTask(this).execute(file.getAbsolutePath());
+					else progressText.setText("Unable to read selected credentials file");
 				}
 				break;
 			case REQUEST_BROWSE_FOR_RESOURCE_PACK:
 				if (resultCode == RESULT_OK) {
 					final Uri uri = data.getData();
-					File file = FileUtils.getFile(uri);
-					new ImportResourcePackTask(this).execute(file);
+					File file = copyUriToCache(uri, getDisplayName(uri, "resource-pack.zip"));
+					if (file != null) new ImportResourcePackTask(this).execute(file);
+					else progressText.setText("Unable to read selected resource pack");
 				}
 				break;
 			default:
@@ -316,11 +289,51 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 	}
 
 	private void doBrowseForResourcePack() {
-		Intent target = FileUtils.createGetContentIntent();
+		Intent target = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+		target.addCategory(Intent.CATEGORY_OPENABLE);
 		target.setType("application/zip");
-		target.setClass(LauncherActivity.this, FileChooserActivity.class);
-
 		startActivityForResult(target, REQUEST_BROWSE_FOR_RESOURCE_PACK);
+	}
+
+
+	private String getDisplayName(Uri uri, String fallback) {
+		if (uri == null) return fallback;
+		android.database.Cursor cursor = null;
+		try {
+			cursor = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
+			if (cursor != null && cursor.moveToFirst()) {
+				int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+				if (index >= 0) {
+					String name = cursor.getString(index);
+					if (name != null && !name.trim().isEmpty()) return new File(name).getName();
+				}
+			}
+		} catch (Exception e) {
+			android.util.Log.w("Boardwalk", "Unable to read selected file name", e);
+		} finally {
+			if (cursor != null) cursor.close();
+		}
+		return fallback;
+	}
+
+	private File copyUriToCache(Uri uri, String fileName) {
+		if (uri == null) return null;
+		File dir = new File(getCacheDir(), "imports");
+		if (!dir.exists() && !dir.mkdirs()) return null;
+		File out = new File(dir, new File(fileName).getName());
+		try (InputStream in = getContentResolver().openInputStream(uri);
+			 OutputStream stream = new FileOutputStream(out)) {
+			if (in == null) return null;
+			byte[] buffer = new byte[8192];
+			int count;
+			while ((count = in.read(buffer)) != -1) stream.write(buffer, 0, count);
+			stream.flush();
+			return out;
+		} catch (Exception e) {
+			android.util.Log.e("Boardwalk", "Unable to copy selected file", e);
+			if (out.exists()) out.delete();
+			return null;
+		}
 	}
 
 	private void updateVersionSpinner() {
@@ -357,16 +370,5 @@ public class LauncherActivity extends Activity implements View.OnClickListener, 
 		new RefreshAuthTokenTask(this).execute();
 	}
 
-	private class LauncherAdListener extends AdListener {
-		public void onAdClosed() {
-			doLaunch();
-		}
-		public void onAdFailedToLoad(int error) {
-			enableLaunchButton();
-		}
-		public void onAdLoaded() {
-			enableLaunchButton();
-		}
-	}
 
 }

@@ -1,38 +1,44 @@
-# Boardwalk: a Minecraft Java Edition launcher for Android
+# Boardwalk Reborn
 
-This is the source code for Boardwalk, a Minecraft Java Edition launcher for Android.
+Modernization project based on the original Boardwalk source.
 
-# Branches
+- App name: Boardwalk Reborn
+- Android application ID: `net.zhuoweizhang.boardwalkreborn`
+- Android support target: Android 8.0 (API 26) through Android 16 (API 36)
+- UI: original Boardwalk UI/resources are retained
+- Development branch: `reborn`
 
-This branch contains the source for Boardwalk 1.2 (the last public released version).
+## Android project structure
 
-There are three branches of development:
+```text
+Boardwalk-Reborn/
+├── app/
+│   ├── build.gradle
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── java/
+│       │   ├── dalvik/
+│       │   └── net/
+│       │       ├── minecraft/
+│       │       └── zhuoweizhang/boardwalk/
+│       ├── res/
+│       ├── assets/
+│       └── jni/
+├── libs/
+├── override_libs/
+├── build.gradle
+├── settings.gradle
+└── gradle.properties
+```
 
-- `master`: Boardwalk 1.0-1.2. Uses Android's own JVM. The only released version. Doesn't work on Android 7.x and above.
-- `boardwalk-1.9`: Boardwalk 1.9 beta. Uses Oracle's JDK. Abandoned.
-- `boardwalk-2.0`: Boardwalk 2.0. Uses OpenJDK's Android port. This is the latest version.
+The active Gradle module is `:app`. The legacy Java namespace remains `net.zhuoweizhang.boardwalk` to preserve existing Java imports and JNI symbols. The installed application ID is `net.zhuoweizhang.boardwalkreborn`.
 
-# Additional components
+## Structure migration
 
-Some modified third-party components are in separate repositories:
+The original Java, resources, assets, JNI source, and manifest are now kept in the Android app module under `app/src/main/`. The duplicate root-level copies have been removed after confirming that their Git tree contents exactly matched the copies in `app/src/main/`. No `legacy-backup/` folder is used.
 
-- [LWJGL Android port](https://github.com/BoardwalkApp/boardwalk-lwjgl)
-- [lunixbochs' and ptitSeb's glShim](https://github.com/BoardwalkApp/boardwalk-glshim)
+The existing launcher source and UI have been retained. This migration only consolidates the project layout; it does not upgrade the game engine or establish that the app builds or launches successfully. AndroidIDE/Gradle build verification is still required.
 
-# Building
+## Attribution
 
-TODO - the current Boardwalk build process only works on my computer; I will post updated instructions soon.
-
-# License
-
-The source code in this repository is licensed under the Apache License, version 2.0 unless otherwise indicated in the file.
-
-This means you can use those files as long as you credit me.
-
-Some files and libraries are taken from third-party projects and have their own licenses. Please see the header of those files for their licenses.
-
-If you have any questions, please open an issue.
-
-# Code of Conduct
-
-This project is governed by the Contributor Covenant version 1.4(https://www.contributor-covenant.org/version/1/4/code-of-conduct.html).
+This project derives from Boardwalk. Keep the original Apache-2.0 license and all third-party license notices. Preserve upstream attribution for every imported component.
